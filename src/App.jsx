@@ -9,32 +9,20 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
-  Legend,
   PieChart,
   Pie,
   Cell,
 } from "recharts";
-import {
-  TrendingUp,
-  Users,
-  Eye,
-  DollarSign,
-  Filter,
-  RefreshCw,
-  ExternalLink,
-} from "lucide-react";
 
 /**
- * MainDashboard.jsx — Faceless Channels Overview
- * ---------------------------------------------------------
- * Drop-in dashboard page that fits your existing router (AppShell + <MainDashboard /> index route).
- * Uses TailwindCSS + Recharts + lucide-react (icons). No shadcn dependency required.
- *
- * Replace MOCK with your data loader (Supabase, n8n webhooks, API, etc.).
+ * MainDashboard.jsx — Faceless Channels Overview (no Tailwind, no icon libs)
+ * -------------------------------------------------------------------------
+ * Pure React + inline CSS + Recharts. Easy to drop into your project before
+ * you wire up a design system. Swap the MOCK with your data later.
  */
 
 // -----------------------------
-// MOCK DATA (same shape you can hydrate from your back-end)
+// MOCK DATA
 // -----------------------------
 const MOCK = {
   dateRange: { from: "2025-10-01", to: "2025-10-25" },
@@ -53,24 +41,8 @@ const MOCK = {
         { date: "2025-10-25", views: 126400, revenue: 2127 },
       ],
       topContent: [
-        {
-          id: "yt1",
-          title: "Dashcam: Deer crosses road—car stops in time",
-          url: "https://youtube.com/watch?v=example1",
-          views: 126400,
-          likes: 9200,
-          comments: 430,
-          posted: "2025-10-20",
-        },
-        {
-          id: "yt2",
-          title: "Ring Cam: Dog rings bell then sprints off with pizza",
-          url: "https://youtube.com/watch?v=example2",
-          views: 82000,
-          likes: 6100,
-          comments: 320,
-          posted: "2025-10-15",
-        },
+        { id: "yt1", title: "Dashcam: Deer crosses road—car stops in time", url: "https://youtube.com/watch?v=example1", views: 126400, likes: 9200, comments: 430, posted: "2025-10-20" },
+        { id: "yt2", title: "Ring Cam: Dog rings bell—dog sprints off with pizza", url: "https://youtube.com/watch?v=example2", views: 82000, likes: 6100, comments: 320, posted: "2025-10-15" },
       ],
       traffic: [
         { name: "Suggested", value: 45 },
@@ -93,15 +65,7 @@ const MOCK = {
         { date: "2025-10-25", views: 410000, revenue: 1250 },
       ],
       topContent: [
-        {
-          id: "tt1",
-          title: "Storm knocks over construction crane—miss by inches",
-          url: "https://tiktok.com/@example/video/1",
-          views: 210000,
-          likes: 18000,
-          comments: 950,
-          posted: "2025-10-18",
-        },
+        { id: "tt1", title: "Storm crane collapse—miss by inches", url: "https://tiktok.com/@example/video/1", views: 210000, likes: 18000, comments: 950, posted: "2025-10-18" },
       ],
       traffic: [
         { name: "For You", value: 70 },
@@ -113,7 +77,7 @@ const MOCK = {
     {
       key: "instagram",
       label: "Instagram",
-      color: "#a855f7",
+      color: "#8b5cf6",
       kpis: { views: 98000, subs: 540, revenue: 640.0, watchHrs: 155.2, rpm: 1.05 },
       timeseries: [
         { date: "2025-10-01", views: 1200, revenue: 2 },
@@ -124,15 +88,7 @@ const MOCK = {
         { date: "2025-10-25", views: 98000, revenue: 640 },
       ],
       topContent: [
-        {
-          id: "ig1",
-          title: "Harbor sunset portrait—no filter",
-          url: "https://instagram.com/p/example",
-          views: 64000,
-          likes: 5200,
-          comments: 180,
-          posted: "2025-10-12",
-        },
+        { id: "ig1", title: "Harbor sunset portrait—no filter", url: "https://instagram.com/p/example", views: 64000, likes: 5200, comments: 180, posted: "2025-10-12" },
       ],
       traffic: [
         { name: "Explore", value: 40 },
@@ -155,15 +111,7 @@ const MOCK = {
         { date: "2025-10-25", views: 22000, revenue: 2140 },
       ],
       topContent: [
-        {
-          id: "fv1",
-          title: "AMA teaser clip—behind the scenes",
-          url: "https://fanvue.com/yourpage",
-          views: 17800,
-          likes: 1300,
-          comments: 210,
-          posted: "2025-10-16",
-        },
+        { id: "fv1", title: "AMA teaser clip—behind the scenes", url: "https://fanvue.com/yourpage", views: 17800, likes: 1300, comments: 210, posted: "2025-10-16" },
       ],
       traffic: [
         { name: "Direct", value: 55 },
@@ -175,13 +123,13 @@ const MOCK = {
   ],
 };
 
-// small helpers
+// -----------------------------
+// Helpers
+// -----------------------------
 const currency = (n) => n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const number = (n) => n.toLocaleString();
 
-// generate stacked dataset across platforms by date
 function buildStacked(platforms, metric = "views") {
-  // collect all unique dates
   const dates = Array.from(new Set(platforms.flatMap((p) => p.timeseries.map((t) => t.date)))).sort();
   return dates.map((date) => {
     const row = { date };
@@ -194,10 +142,37 @@ function buildStacked(platforms, metric = "views") {
   });
 }
 
+// -----------------------------
+// Minimal inline styles (feel free to move into App.css)
+// -----------------------------
+const S = {
+  page: { padding: "24px", display: "flex", flexDirection: "column", gap: 16 },
+  headerRow: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  titleWrap: {},
+  title: { fontSize: 22, fontWeight: 600, margin: 0 },
+  subtitle: { fontSize: 12, color: "#6b7280", marginTop: 4 },
+  btnRow: { display: "flex", alignItems: "center", gap: 8 },
+  btn: { border: "1px solid #d1d5db", padding: "8px 12px", borderRadius: 10, background: "#fff", cursor: "pointer", fontSize: 13 },
+  btnActive: { background: "#111827", color: "#fff" },
+  grid: (cols = 4) => ({ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 12 }),
+  card: { border: "1px solid #e5e7eb", borderRadius: 14, padding: 16, background: "#fff" },
+  kpiTitle: { fontSize: 12, color: "#6b7280", margin: 0 },
+  kpiValue: { fontSize: 24, fontWeight: 700, margin: "6px 0 0 0" },
+  kpiSub: { fontSize: 11, color: "#6b7280", marginTop: 4 },
+  sectionTitleRow: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  legend: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, fontSize: 12, color: "#6b7280" },
+  dot: (color) => ({ width: 10, height: 10, borderRadius: 6, display: "inline-block", background: color }),
+  tableWrap: { overflow: "hidden", border: "1px solid #e5e7eb", borderRadius: 12 },
+  table: { width: "100%", borderCollapse: "collapse", fontSize: 13 },
+  th: { textAlign: "left", background: "#f9fafb", padding: "8px 10px", borderBottom: "1px solid #e5e7eb", fontWeight: 600 },
+  td: { padding: "8px 10px", borderBottom: "1px solid #f3f4f6" },
+  right: { textAlign: "right" },
+};
+
 export default function MainDashboard() {
-  const [data, setData] = useState(MOCK);
+  const [data] = useState(MOCK);
   const [metric, setMetric] = useState("views"); // views | revenue
-  const [range, setRange] = useState("30d"); // 7d | 14d | 30d
+  const [range, setRange] = useState("30d"); // 7d | 14d | 30d (stub)
 
   const platforms = data.platforms;
 
@@ -216,7 +191,6 @@ export default function MainDashboard() {
 
   const stackedViews = useMemo(() => buildStacked(platforms, "views"), [platforms]);
   const stackedRevenue = useMemo(() => buildStacked(platforms, "revenue"), [platforms]);
-
   const stacked = metric === "views" ? stackedViews : stackedRevenue;
 
   const trafficCombined = useMemo(() => {
@@ -226,56 +200,47 @@ export default function MainDashboard() {
         bucket.set(name, (bucket.get(name) || 0) + value);
       });
     });
-    // normalize to pct
     const sum = Array.from(bucket.values()).reduce((a, b) => a + b, 0) || 1;
     return Array.from(bucket.entries()).map(([name, value]) => ({ name, value: Math.round((value / sum) * 100) }));
   }, [platforms]);
 
   return (
-    <div className="px-5 py-6 space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Faceless Channels Dashboard</h1>
-          <p className="text-sm text-muted-foreground">{data.dateRange.from} → {data.dateRange.to}</p>
+    <div style={S.page}>
+      {/* Header */}
+      <div style={S.headerRow}>
+        <div style={S.titleWrap}>
+          <h1 style={S.title}>Faceless Channels Dashboard</h1>
+          <div style={S.subtitle}>{data.dateRange.from} → {data.dateRange.to}</div>
         </div>
-        <div className="flex items-center gap-2">
-          <button className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${metric === "views" ? "bg-black text-white" : "bg-white"}`} onClick={() => setMetric("views")}>
-            <Eye className="h-4 w-4" /> Views
-          </button>
-          <button className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${metric === "revenue" ? "bg-black text-white" : "bg-white"}`} onClick={() => setMetric("revenue")}>
-            <DollarSign className="h-4 w-4" /> Revenue
-          </button>
-          <button className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
-            <Filter className="h-4 w-4" /> Quick Range: {range}
-          </button>
-          <button className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
-            <RefreshCw className="h-4 w-4" /> Sync
-          </button>
+        <div style={S.btnRow}>
+          <button style={{ ...S.btn, ...(metric === "views" ? S.btnActive : null) }} onClick={() => setMetric("views")}>Views</button>
+          <button style={{ ...S.btn, ...(metric === "revenue" ? S.btnActive : null) }} onClick={() => setMetric("revenue")}>Revenue</button>
+          <button style={S.btn}>Quick Range: {range}</button>
+          <button style={S.btn}>Sync</button>
         </div>
       </div>
 
       {/* KPI Row */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi title="Total Views" value={number(totals.views)} icon={Eye} subtitle="All platforms" />
-        <Kpi title="New Subs" value={number(totals.subs)} icon={Users} subtitle="30d" />
-        <Kpi title="Revenue" value={currency(totals.revenue)} icon={DollarSign} subtitle="Gross" />
-        <Kpi title="Watch Hours" value={number(Math.round(totals.watchHrs))} icon={TrendingUp} subtitle="Estimate" />
+      <section style={S.grid(4)}>
+        <Kpi title="Total Views" value={number(totals.views)} subtitle="All platforms" />
+        <Kpi title="New Subs" value={number(totals.subs)} subtitle="30d" />
+        <Kpi title="Revenue" value={currency(totals.revenue)} subtitle="Gross" />
+        <Kpi title="Watch Hours" value={number(Math.round(totals.watchHrs))} subtitle="Estimate" />
       </section>
 
       {/* Charts */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="col-span-2 rounded-2xl border p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-medium">{metric === "views" ? "Views" : "Revenue"} by Day (stacked)</h3>
+      <section style={S.grid(3)}>
+        <div style={{ ...S.card, gridColumn: "span 2" }}>
+          <div style={S.sectionTitleRow}>
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{metric === "views" ? "Views" : "Revenue"} by Day (stacked)</h3>
             <LegendInline platforms={platforms} />
           </div>
-          <div className="h-72 w-full">
+          <div style={{ width: "100%", height: 300 }}>
             <ResponsiveContainer>
               <BarChart data={stacked} margin={{ left: 10, right: 10 }}>
                 <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v, n) => (metric === "revenue" ? currency(v) : number(v))} />
+                <Tooltip formatter={(v) => (metric === "revenue" ? currency(v) : number(v))} />
                 {platforms.map((p) => (
                   <Bar key={p.key} dataKey={p.key} stackId="a" fill={p.color} radius={[4, 4, 0, 0]} />
                 ))}
@@ -283,9 +248,9 @@ export default function MainDashboard() {
             </ResponsiveContainer>
           </div>
         </div>
-        <div className="rounded-2xl border p-4">
-          <h3 className="mb-2 font-medium">Traffic Sources (combined %)</h3>
-          <div className="h-72">
+        <div style={S.card}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Traffic Sources (combined %)</h3>
+          <div style={{ width: "100%", height: 300 }}>
             <ResponsiveContainer>
               <PieChart>
                 <Pie data={trafficCombined} dataKey="value" nameKey="name" outerRadius={90}>
@@ -297,32 +262,37 @@ export default function MainDashboard() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <ul className="mt-2 space-y-1 text-sm">
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {trafficCombined.map((t) => (
-              <li key={t.name} className="flex items-center justify-between"><span className="text-muted-foreground">{t.name}</span><span className="font-medium">{t.value}%</span></li>
+              <li key={t.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 13, paddingTop: 4 }}>
+                <span style={{ color: "#6b7280" }}>{t.name}</span>
+                <span style={{ fontWeight: 600 }}>{t.value}%</span>
+              </li>
             ))}
           </ul>
         </div>
       </section>
 
       {/* Platform Breakouts & Top Content */}
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section style={S.grid(2)}>
         {platforms.map((p) => (
-          <div key={p.key} className="rounded-2xl border p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="inline-block h-3 w-3 rounded" style={{ background: p.color }} />
-                <h3 className="font-medium">{p.label}</h3>
+          <div key={p.key} style={S.card}>
+            <div style={S.sectionTitleRow}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={S.dot(p.color)} />
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{p.label}</h3>
               </div>
-              <Link to="#" className="text-sm text-blue-600 hover:underline inline-flex items-center gap-1">Open <ExternalLink className="h-4 w-4" /></Link>
+              <Link to="#" style={{ fontSize: 13, color: "#1d4ed8", textDecoration: "none" }}>Open ↗</Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+
+            <div style={S.grid(4)}>
               <MiniKpi label="Views" value={number(p.kpis.views)} />
               <MiniKpi label="Subs" value={number(p.kpis.subs)} />
               <MiniKpi label="Revenue" value={currency(p.kpis.revenue)} />
               <MiniKpi label="Watch Hrs" value={number(Math.round(p.kpis.watchHrs))} />
             </div>
-            <div className="mt-4 h-40 w-full">
+
+            <div style={{ width: "100%", height: 160, marginTop: 12 }}>
               <ResponsiveContainer>
                 <LineChart data={p.timeseries} margin={{ left: 10, right: 10 }}>
                   <XAxis dataKey="date" hide />
@@ -332,31 +302,30 @@ export default function MainDashboard() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="mt-4">
-              <h4 className="mb-2 text-sm font-medium">Top Content</h4>
-              <div className="overflow-hidden rounded-xl border">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50">
+
+            <div style={{ marginTop: 12 }}>
+              <h4 style={{ margin: "0 0 8px 0", fontSize: 13, fontWeight: 600 }}>Top Content</h4>
+              <div style={S.tableWrap}>
+                <table style={S.table}>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium">Title</th>
-                      <th className="px-3 py-2 text-right font-medium">Views</th>
-                      <th className="px-3 py-2 text-right font-medium">Likes</th>
-                      <th className="px-3 py-2 text-right font-medium">Comments</th>
-                      <th className="px-3 py-2 text-right font-medium">Posted</th>
+                      <th style={S.th}>Title</th>
+                      <th style={{ ...S.th, ...S.right }}>Views</th>
+                      <th style={{ ...S.th, ...S.right }}>Likes</th>
+                      <th style={{ ...S.th, ...S.right }}>Comments</th>
+                      <th style={{ ...S.th, ...S.right }}>Posted</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {p.topContent.map((c) => (
-                      <tr key={c.id} className="odd:bg-white even:bg-gray-50">
-                        <td className="px-3 py-2">
-                          <a href={c.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                            {c.title}
-                          </a>
+                    {p.topContent.map((c, idx) => (
+                      <tr key={c.id} style={{ background: idx % 2 === 0 ? "#fff" : "#f9fafb" }}>
+                        <td style={S.td}>
+                          <a href={c.url} target="_blank" rel="noreferrer" style={{ color: "#1d4ed8", textDecoration: "none" }}>{c.title}</a>
                         </td>
-                        <td className="px-3 py-2 text-right font-medium">{number(c.views)}</td>
-                        <td className="px-3 py-2 text-right">{number(c.likes)}</td>
-                        <td className="px-3 py-2 text-right">{number(c.comments)}</td>
-                        <td className="px-3 py-2 text-right">{c.posted}</td>
+                        <td style={{ ...S.td, ...S.right, fontWeight: 600 }}>{number(c.views)}</td>
+                        <td style={{ ...S.td, ...S.right }}>{number(c.likes)}</td>
+                        <td style={{ ...S.td, ...S.right }}>{number(c.comments)}</td>
+                        <td style={{ ...S.td, ...S.right }}>{c.posted}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -370,16 +339,15 @@ export default function MainDashboard() {
   );
 }
 
-function Kpi({ title, value, subtitle, icon: Icon }) {
+function Kpi({ title, value, subtitle }) {
   return (
-    <div className="rounded-2xl border p-4">
-      <div className="flex items-center justify-between">
+    <div style={S.card}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
-          <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="mt-1 text-2xl font-semibold">{value}</p>
-          {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+          <p style={S.kpiTitle}>{title}</p>
+          <p style={S.kpiValue}>{value}</p>
+          {subtitle ? <p style={S.kpiSub}>{subtitle}</p> : null}
         </div>
-        {Icon ? <Icon className="h-6 w-6" /> : null}
       </div>
     </div>
   );
@@ -387,20 +355,20 @@ function Kpi({ title, value, subtitle, icon: Icon }) {
 
 function MiniKpi({ label, value }) {
   return (
-    <div className="rounded-xl border p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-lg font-semibold">{value}</p>
+    <div style={{ ...S.card, padding: 12 }}>
+      <p style={{ ...S.kpiTitle, fontSize: 11 }}>{label}</p>
+      <p style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{value}</p>
     </div>
   );
 }
 
 function LegendInline({ platforms }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 text-xs">
+    <div style={S.legend}>
       {platforms.map((p) => (
-        <div key={p.key} className="inline-flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded" style={{ background: p.color }} />
-          <span className="text-muted-foreground">{p.label}</span>
+        <div key={p.key} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <span style={S.dot(p.color)} />
+          <span>{p.label}</span>
         </div>
       ))}
     </div>
